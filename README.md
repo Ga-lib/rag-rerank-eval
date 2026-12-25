@@ -67,7 +67,7 @@ npm run dev        # needs a free Cloudflare account for the models
 npm run deploy
 ```
 
-Everything runs on the free Cloudflare Workers plan. The site writes at most 60 answers per day, so it cannot use up the free model allowance.
+Everything runs on the free Cloudflare Workers plan. The site writes at most 50 answers per day, so it cannot use up the free model allowance.
 
 ## Limits
 

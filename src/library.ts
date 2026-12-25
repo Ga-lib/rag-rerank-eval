@@ -15,7 +15,7 @@ const RERANKED = 20;
 const PASSAGES_IN_PROMPT = 5;
 const QUESTIONS_PER_CALL = 9;
 const DAY = 24 * 60 * 60 * 1000;
-export const LIMITS = { documents: 5, characters: 200_000, answersPerDay: 60, evaluationGapMs: 7 * DAY };
+export const LIMITS = { documents: 5, characters: 200_000, answersPerDay: 50, evaluationGapMs: 7 * DAY };
 
 export interface Hit extends Passage {
   id: number;
