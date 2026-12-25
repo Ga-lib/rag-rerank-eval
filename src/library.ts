@@ -109,9 +109,9 @@ export class Library extends DurableObject<Env> {
 
   /** Compares five ways to search on the same questions. It uses about a third of the free daily allowance, so the result is kept for a week. */
   async evaluate(): Promise<Evaluation> {
+    await this.ready(); // First, because loading a new version also clears old results.
     const last = this.evaluation();
     if (last && Date.now() - Date.parse(last.at) < LIMITS.evaluationGapMs) return last;
-    await this.ready();
     const questions: GoldQuestion[] = gold.answerable;
     const all = this.load(this.vectors().ids);
     const vectors = await embed(this.env.AI, questions.map((g) => g.q));
