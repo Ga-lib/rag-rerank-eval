@@ -40,7 +40,7 @@ flowchart LR
   A --> C[Source and figure check]
 ```
 
-- **One Durable Object per library.** Its SQLite database holds the passages, an FTS5 index and the vectors. A search over 1,045 passages takes a few milliseconds and needs no separate vector database. Above about 20,000 passages I would move the vectors to Vectorize.
+- **One Durable Object per library.** Its SQLite database holds the passages, an FTS5 index and the vectors. No separate vector database is needed at this size. Above about 20,000 passages I would move the vectors to Vectorize.
 - **Passages keep their headings**, so "How finalizers work" is still findable when the text below it only says "it".
 - **Answers are structured.** The model returns sentences with passage numbers. Code removes numbers that do not exist and flags any figure that the cited passage does not contain.
 - **Two model families.** Gemma 4 writes and GPT-OSS checks, so the checker does not share the writer's blind spots. If one fails or replies with broken JSON, the other gets a try.
