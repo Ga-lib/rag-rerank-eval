@@ -47,14 +47,29 @@ export async function crossEncode(ai: ModelRunner, query: string, texts: string[
   return scores;
 }
 
+const PATIENCE = 15_000;
+
+/** Rejects when the work takes too long. A slow model should not keep the reader waiting while another one is ready. */
+async function inTime<T>(work: Promise<T>, ms = PATIENCE): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new ModelError("The model took too long to answer.")), ms);
+  });
+  try {
+    return await Promise.race([work, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function askForJson<T>(ai: ModelRunner, model: string, system: string, user: string, schema: object): Promise<T> {
-  const result = (await call(ai, model, {
+  const result = (await inTime(call(ai, model, {
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     max_tokens: 900,
     temperature: 0,
     ...(model.includes("gpt-oss") ? { reasoning_effort: "low" } : { chat_template_kwargs: { enable_thinking: false } }),
     response_format: { type: "json_schema", json_schema: { name: "reply", schema } },
-  })) as { choices?: { message?: { content?: string } }[] };
+  }))) as { choices?: { message?: { content?: string } }[] };
   const content = result.choices?.[0]?.message?.content ?? "";
   try {
     return JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)) as T;
