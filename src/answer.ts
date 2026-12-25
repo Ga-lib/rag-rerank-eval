@@ -17,6 +17,7 @@ export interface Answer {
 
 const SYSTEM = `You answer questions using only the numbered passages you are given.
 Rules:
+- The question may use everyday words where the passages use technical ones, for example "password" for a Secret or "machine" for a node. Match the meaning and name the technical term in the answer.
 - Use short, plain sentences. Give at most five.
 - After each sentence list the numbers of the passages that directly state it. Never write the numbers inside the text.
 - Do not add anything the passages do not say, even if you know it.

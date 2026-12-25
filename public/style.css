@@ -57,7 +57,7 @@ button:disabled { opacity: .55; cursor: progress; }
 .result:empty { display: none; }
 .asked { font: italic 400 1.2rem/1.35 var(--serif); color: var(--soft); max-width: 46rem; }
 .note { font-size: .9rem; color: var(--soft); margin-bottom: .75rem; }
-.answer { font: 400 clamp(1.35rem, 2.6vw, 1.75rem)/1.45 var(--serif); max-width: 40rem; margin: .9rem 0 1.4rem; }
+.answer { font: 400 clamp(1.35rem, 2.6vw, 1.75rem)/1.45 var(--serif); max-width: 40rem; margin: .9rem 0 1.4rem; overflow-wrap: anywhere; }
 .answer .flag { text-decoration: underline wavy var(--bright) 1.5px; text-underline-offset: .22em; }
 .ref { font: 600 .56em/0 var(--sans); vertical-align: super; text-decoration: none; padding: .3em .12em; margin-left: .08em; }
 .ref:hover { text-decoration: underline; }
@@ -111,7 +111,7 @@ footer p { max-width: 40rem; }
 @media (max-width: 40rem) {
   .field { grid-template-columns: 1fr; } #submit { padding: .85rem; }
   nav { gap: 1rem; }
-  #scores table, #scores tbody, #scores tr, #scores td, #scores tbody th { display: block; } #scores thead { display: none; }
+  #scores table, #scores caption, #scores tbody, #scores tr, #scores td, #scores tbody th { display: block; } #scores thead { display: none; }
   #scores tbody tr { border-top: 1.5px solid var(--ink); padding: .6rem 0; } #scores tbody th, #scores tbody td { border: 0; padding: .2rem 0; }
   #scores td { display: grid; grid-template-columns: 9rem 1fr; } #scores td::before { content: attr(data-label); color: var(--soft); font-weight: 400; font-size: .9rem; }
   .checks li { grid-template-columns: 1fr; gap: .1rem; }
