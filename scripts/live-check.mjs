@@ -39,7 +39,13 @@ for (const question of bad) {
   if (!a.answered) tally.refused++;
   else console.log(`\nShould not answer: ${question}\nA ${a.sentences.map((s) => s.text).join(" ")}`);
 }
+// A visitor's own file, in a private library that expires by itself.
+const workspace = crypto.randomUUID();
+await post(`/api/documents/${workspace}`, { name: "shop.md", text: "# Returns\n\nWe refund the buyer within five working days after the parcel arrives back at our Dhaka store." });
+const own = await post("/api/ask", { question: "When do I get my money back?", workspace });
+console.log(`\nOwn file: ${own.sentences.map((x) => x.text).join(" ") || "(no answer)"}`);
+
 console.log(`\nAnswered ${tally.answered} of ${good.length} questions that the documents cover.`);
 console.log(`Declined ${tally.refused} of ${bad.length} questions that they do not cover.`);
 console.log(`${tally.supported} of ${tally.sentences} sentences supported by their sources. ${tally.flagged} flagged by the figure check.`);
-if (tally.refused < bad.length || tally.answered < good.length / 2) process.exitCode = 1;
+if (tally.refused < bad.length || tally.answered < good.length / 2 || !own.answered) process.exitCode = 1;
