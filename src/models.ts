@@ -47,8 +47,7 @@ export async function crossEncode(ai: ModelRunner, query: string, texts: string[
   return scores;
 }
 
-/** Asks for JSON that follows a schema and returns the parsed value. */
-export async function chatJson<T>(ai: ModelRunner, system: string, user: string, schema: object, model: string = MODELS.chat): Promise<T> {
+async function askForJson<T>(ai: ModelRunner, model: string, system: string, user: string, schema: object): Promise<T> {
   const result = (await call(ai, model, {
     messages: [{ role: "system", content: system }, { role: "user", content: user }],
     max_tokens: 900,
@@ -61,6 +60,15 @@ export async function chatJson<T>(ai: ModelRunner, system: string, user: string,
     return JSON.parse(content.slice(content.indexOf("{"), content.lastIndexOf("}") + 1)) as T;
   } catch {
     throw new ModelError("The language model returned an unreadable answer. Please ask again.");
+  }
+}
+
+/** Asks for JSON that follows a schema. If the model fails or its reply cannot be read, the other model gets one try. */
+export async function chatJson<T>(ai: ModelRunner, system: string, user: string, schema: object, model: string = MODELS.chat): Promise<T> {
+  try {
+    return await askForJson<T>(ai, model, system, user, schema);
+  } catch {
+    return askForJson<T>(ai, model === MODELS.chat ? MODELS.judge : MODELS.chat, system, user, schema);
   }
 }
 

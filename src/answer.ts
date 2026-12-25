@@ -45,10 +45,14 @@ const listPassages = (passages: Passage[]) =>
 
 const figures = (text: string) => text.replace(/(\d),(?=\d{3}\b)/g, "$1").match(/\d+(?:\.\d+)?/g) ?? [];
 
+/** Models sometimes write source numbers into the sentence too: "It waits 10 s [1]." or "It waits 10 s. 1, 2". */
+const withoutMarkers = (text: string) =>
+  text.replace(/\s*[[【(]\s*\d+(?:\s*,\s*\d+)*\s*[\]】)](?=[\s.,;]|$)/g, "").replace(/([.!?।])\s+\d+(?:\s*,\s*\d+)*\s*$/, "$1").trim();
+
 /** Drops invalid source numbers and flags sentences a reader should not trust yet. */
 export function checkSentences(sentences: Sentence[], passages: Passage[]): Sentence[] {
   return sentences.flatMap((sentence) => {
-    const text = String(sentence.text ?? "").replace(/\s*[[【(]\s*\d+(?:\s*,\s*\d+)*\s*[\]】)](?=[\s.,;]|$)/g, "").trim();
+    const text = withoutMarkers(String(sentence.text ?? ""));
     if (!text) return [];
     const sources = [...new Set(sentence.sources ?? [])].filter((n) => Number.isInteger(n) && n >= 1 && n <= passages.length);
     if (!sources.length) return [{ text, sources, warning: "No passage was given for this sentence." }];

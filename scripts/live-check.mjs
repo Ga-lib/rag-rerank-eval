@@ -13,7 +13,7 @@ while (!evaluation) ({ evaluation } = await post("/api/evaluation", {})); // Eac
 console.log(`Evaluation from ${evaluation.at}: ${evaluation.questions} questions, ${evaluation.passages} passages`);
 console.table(Object.fromEntries(evaluation.systems.map((s) => [s.name, Object.fromEntries(Object.entries(s.metrics).map(([k, v]) => [k, Number(v.toFixed(2))]))])));
 console.log(`::group::Raw results\nEVALUATION ${JSON.stringify(evaluation)}`);
-const example = "How do I stop traffic reaching a pod that is up but not ready to serve yet?";
+const example = "My container keeps crashing and coming back. How long will the wait between restarts grow?";
 console.log(`EXAMPLE ${JSON.stringify({ question: example, ...(await post("/api/ask", { question: example })) })}\n::endgroup::`);
 const [fused, reranked] = [evaluation.systems[2], evaluation.systems.at(-1)];
 if (reranked.metrics.mrr10 <= fused.metrics.mrr10) throw new Error("Reranking no longer improves the order.");

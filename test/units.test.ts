@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { chunkMarkdown } from "../src/chunk";
 import { fuse, isRelevant, keywordQuery, measure, nearest, normalize } from "../src/score";
 import { checkSentences } from "../src/answer";
+import { chatJson } from "../src/models";
 
 const words = (n: number) => Array.from({ length: n }, (_, i) => `word${i}`).join(" ");
 
@@ -73,9 +74,22 @@ describe("checkSentences", () => {
   it("accepts a figure from the cited passage", () => {
     expect(checkSentences([{ text: "Up to 1000 pods [1].", sources: [1] }], passages)).toEqual([{ text: "Up to 1000 pods.", sources: [1] }]);
   });
+  it("removes source numbers that were written after the sentence, but keeps real figures", () => {
+    const texts = checkSentences([{ text: "Up to 1000 pods. 1, 2", sources: [1] }, { text: "The limit is 1000", sources: [1] }], passages).map((s) => s.text);
+    expect(texts).toEqual(["Up to 1000 pods.", "The limit is 1000"]);
+  });
   it("flags invented figures and missing sources", () => {
     const [figure, source] = checkSentences([{ text: "Up to 500 pods.", sources: [1] }, { text: "It is fast.", sources: [7] }], passages);
     expect(figure!.warning).toContain("500");
     expect(source!.warning).toBeTruthy();
+  });
+});
+
+describe("chatJson", () => {
+  it("asks the other model when the first reply cannot be read", async () => {
+    const asked: string[] = [];
+    const ai = { run: async (model: string) => (asked.push(model), { choices: [{ message: { content: asked.length === 1 ? '{"a": [1, 1, 1' : '{"a": 2}' } }] }) };
+    expect(await chatJson(ai, "", "", {})).toEqual({ a: 2 });
+    expect(new Set(asked).size).toBe(2);
   });
 });
