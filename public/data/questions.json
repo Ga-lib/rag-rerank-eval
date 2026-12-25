@@ -1,0 +1,314 @@
+{
+  "about": "Each question was written in a user's words, not the page's. A passage counts as relevant when it contains one of the evidence strings (case, spacing and Markdown marks are ignored).",
+  "answerable": [
+    {
+      "q": "My container keeps crashing and coming back. How long will the wait between restarts grow?",
+      "evidence": [
+        "with an exponential backoff delay (10s"
+      ]
+    },
+    {
+      "q": "How do I stop traffic reaching a pod that is up but not ready to serve yet?",
+      "evidence": [
+        "removes the Pod's IP address from the EndpointSlices"
+      ]
+    },
+    {
+      "q": "My app takes minutes to boot and gets killed before it finishes. What should I use?",
+      "evidence": [
+        "Startup probes verify whether",
+        "should use a startup probe",
+        "startup probe"
+      ],
+      "sections": [
+        "> Startup probe",
+        "should you use a startup probe"
+      ]
+    },
+    {
+      "q": "How long does a pod get to shut down cleanly by default?",
+      "evidence": [
+        "terminate gracefully, which defaults to 30 seconds",
+        "which is by default 30 seconds"
+      ]
+    },
+    {
+      "q": "What happens if a setup container that runs before the main app keeps failing?",
+      "evidence": [
+        "the kubelet repeatedly restarts that init container until it succeeds"
+      ]
+    },
+    {
+      "q": "Which pods get killed first when a machine is short of memory?",
+      "evidence": [
+        "will first evict BestEffort",
+        "prefers to evict BestEffort",
+        "ranks and evicts pods in the following order"
+      ]
+    },
+    {
+      "q": "What must I set so that my pod is in the safest quality class?",
+      "evidence": [
+        "must have a memory limit and a memory request"
+      ]
+    },
+    {
+      "q": "How do I go back to the previous version after a bad release?",
+      "evidence": [
+        "kubectl rollout undo"
+      ]
+    },
+    {
+      "q": "How many old versions of a release are kept for going back?",
+      "evidence": [
+        "specify how many old ReplicaSets",
+        "specifies the number of old ReplicaSets",
+        "Control retained revisions"
+      ]
+    },
+    {
+      "q": "During an update, how many extra pods can be created above the wanted number?",
+      "evidence": [
+        "maximum number of Pods that can be created over the desired"
+      ]
+    },
+    {
+      "q": "I want every machine in the cluster to run one copy of a log collector.",
+      "evidence": [
+        "running a logs collection daemon on every node",
+        "ensures that all (or some) Nodes run a copy of a Pod"
+      ]
+    },
+    {
+      "q": "Which workload type gives each replica a stable name and its own disk?",
+      "evidence": [
+        "Stable, unique network identifiers"
+      ]
+    },
+    {
+      "q": "In what order are replicas of a database set created?",
+      "evidence": [
+        "created sequentially, in order from {0..N-1}"
+      ]
+    },
+    {
+      "q": "Are the disks deleted when I scale down a set of stateful replicas?",
+      "evidence": [
+        "will not delete the volumes associated with the StatefulSet"
+      ]
+    },
+    {
+      "q": "How many times is a batch task retried before it is marked as failed?",
+      "evidence": [
+        "backoffLimit is set by default to 6"
+      ]
+    },
+    {
+      "q": "How can I put a hard time limit on a batch task?",
+      "evidence": [
+        "by setting an active deadline"
+      ]
+    },
+    {
+      "q": "How do I clean up finished batch tasks automatically?",
+      "evidence": [
+        "ttlSecondsAfterFinished"
+      ]
+    },
+    {
+      "q": "Last night's scheduled task is still running when the next one is due. How do I skip the new one?",
+      "evidence": [
+        "concurrencyPolicy field is also optional",
+        "when using concurrencyPolicy: Forbid"
+      ]
+    },
+    {
+      "q": "Can I choose the time zone for a scheduled task?",
+      "evidence": [
+        ".spec.timeZone"
+      ]
+    },
+    {
+      "q": "How does the autoscaler work out how many copies it needs?",
+      "evidence": [
+        "desiredReplicas = ceil"
+      ]
+    },
+    {
+      "q": "Autoscaling keeps going up and down. How do I calm it?",
+      "evidence": [
+        "stabilization window",
+        "stabilizationWindowSeconds"
+      ]
+    },
+    {
+      "q": "How do I open my app on a fixed port of every machine?",
+      "evidence": [
+        "30000-32767"
+      ]
+    },
+    {
+      "q": "I need to reach each pod directly instead of through one shared address.",
+      "evidence": [
+        "you can create what are termed headless Services"
+      ]
+    },
+    {
+      "q": "How do I point an internal name at a database outside the cluster by its hostname?",
+      "evidence": [
+        "ExternalName map a Service to a DNS name",
+        "Maps the Service to the contents of the externalName"
+      ]
+    },
+    {
+      "q": "Can one external address send /api and /shop to different services?",
+      "evidence": [
+        "simple fanout",
+        "fanout configuration"
+      ]
+    },
+    {
+      "q": "What traffic is blocked if I never write any firewall rules between pods?",
+      "evidence": [
+        "By default, a pod is non-isolated for ingress",
+        "By default, a pod is non-isolated for egress"
+      ]
+    },
+    {
+      "q": "What name can other pods use to look up a service in another namespace?",
+      "evidence": [
+        "my-svc.my-namespace.svc.cluster-domain.example"
+      ]
+    },
+    {
+      "q": "How large can a settings object be?",
+      "evidence": [
+        "cannot exceed 1 MiB"
+      ]
+    },
+    {
+      "q": "If I change a settings file that is mounted in a pod, does the running app see it?",
+      "evidence": [
+        "projected keys are eventually updated",
+        "Mounted ConfigMaps are updated automatically"
+      ]
+    },
+    {
+      "q": "Are passwords stored in the cluster encrypted?",
+      "evidence": [
+        "stored unencrypted in the API server's underlying data store"
+      ]
+    },
+    {
+      "q": "What happens when a container uses more memory than it is allowed?",
+      "evidence": [
+        "enforced by the kernel with out of memory (OOM) kills",
+        "If a container exceeds its memory request",
+        "OOM kill"
+      ],
+      "sections": [
+        "Requests and limits",
+        "How Kubernetes applies resource",
+        "Node out of memory"
+      ]
+    },
+    {
+      "q": "What does 500m of processor time mean?",
+      "evidence": [
+        "is equivalent to the expression 100m",
+        "0.1 is equivalent"
+      ]
+    },
+    {
+      "q": "What happens to my data when I delete the request for a disk?",
+      "evidence": [
+        "reclaim policy"
+      ],
+      "sections": [
+        "> Reclaiming",
+        "> Retain",
+        "> Delete"
+      ]
+    },
+    {
+      "q": "Can several machines write to the same disk at once?",
+      "evidence": [
+        "mounted as read-write by many nodes"
+      ]
+    },
+    {
+      "q": "I need scratch space that disappears with the pod.",
+      "evidence": [
+        "empty scratch space"
+      ]
+    },
+    {
+      "q": "How can I make sure two copies of my app never land on the same machine?",
+      "evidence": [
+        "never to place multiple",
+        "this Pod should (or, in the case of anti-affinity"
+      ]
+    },
+    {
+      "q": "How do I keep ordinary pods off my GPU machines?",
+      "evidence": [
+        "Nodes with Special Hardware",
+        "special hardware nodes are dedicated"
+      ]
+    },
+    {
+      "q": "At what free memory level does the node start removing pods?",
+      "evidence": [
+        "memory.available<100Mi"
+      ]
+    },
+    {
+      "q": "My image never refreshes even though I pushed a new one with the same tag.",
+      "evidence": [
+        "pull policy",
+        "imagePullPolicy"
+      ],
+      "sections": [
+        "Image pull policy",
+        "Default image pull policy",
+        "Required image pull"
+      ]
+    },
+    {
+      "q": "How do I log in to a private image store?",
+      "evidence": [
+        "imagePullSecrets"
+      ],
+      "sections": [
+        "imagePullSecret",
+        "private registry"
+      ]
+    },
+    {
+      "q": "How do I cap the total memory one team can use?",
+      "evidence": [
+        "the sum of memory limits cannot exceed"
+      ]
+    },
+    {
+      "q": "My object is stuck and will not delete. Why?",
+      "evidence": [
+        "finalizer"
+      ],
+      "sections": [
+        "How finalizers work",
+        "Owner references, labels, and finalizers"
+      ]
+    }
+  ],
+  "unanswerable": [
+    "How much does it cost per month to run a cluster on AWS?",
+    "Who is the current chief executive of the Cloud Native Computing Foundation?",
+    "How do I roll back a Helm release?",
+    "What is the best laptop for running containers?",
+    "How do I write a Dockerfile for a Django app?",
+    "What is the capital of Bangladesh?",
+    "How do I configure Istio mutual TLS?",
+    "Which Terraform provider creates an EKS cluster?"
+  ]
+}

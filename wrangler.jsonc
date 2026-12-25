@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "footnote",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "ai": { "binding": "AI" },
+  "durable_objects": { "bindings": [{ "name": "LIBRARY", "class_name": "Library" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Library"] }],
+  "ratelimits": [{ "name": "LIMITER", "namespace_id": "5101", "simple": { "limit": 30, "period": 60 } }]
+}

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Footnote: answers from your documents, with sources</title>
+  <meta name="description" content="Ask a question and get an answer where every sentence points to the passage it came from. See how embeddings, keyword search and reranking chose each passage.">
+  <meta property="og:title" content="Footnote">
+  <meta property="og:description" content="Answers from documents, with a source for every sentence.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#eef3f0">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/vendor/newsreader.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#question">Skip to the question box</a>
+  <header class="top">
+    <a class="brand" href="/">Footnote<sup>1</sup></a>
+    <nav aria-label="Page">
+      <a href="#evaluation">Evaluation</a>
+      <a href="#method">Method</a>
+      <a href="https://github.com/Ga-lib/rag-rerank-eval">Code</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="ask" aria-labelledby="ask-title">
+      <h1 id="ask-title">Ask the documents. Every sentence shows its source.</h1>
+      <div class="library" role="group" aria-label="Where to search">
+        <button type="button" id="use-shared" aria-pressed="true">Kubernetes docs</button>
+        <button type="button" id="use-mine" aria-pressed="false">My own files</button>
+      </div>
+
+      <div id="files" class="files" hidden>
+        <p>Add up to five text, Markdown or PDF files. They stay in a private library that is deleted a day after your last upload.</p>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept=".txt,.md,.markdown,.pdf,text/plain,text/markdown,application/pdf" multiple>
+          <span>Choose files or drop them here</span>
+        </label>
+        <p id="file-status" role="status"></p>
+        <ul id="file-list"></ul>
+      </div>
+
+      <form id="form">
+        <label for="question">Your question</label>
+        <div class="field">
+          <textarea id="question" name="question" rows="2" maxlength="400" required placeholder="My app takes minutes to boot and gets killed. What should I use?"></textarea>
+          <button type="submit" id="submit">Ask</button>
+        </div>
+      </form>
+      <div class="try" id="try" aria-label="Example questions"></div>
+    </section>
+
+    <section id="result" class="result" aria-live="polite" aria-busy="false"></section>
+
+    <section id="evaluation" class="evaluation" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">Does reranking help? Measured, not assumed.</h2>
+      <p class="lead">Each question below was written in a user's words and tied to the exact sentence that answers it. Five ways of searching get the same questions.</p>
+      <div id="scores"></div>
+      <p>The usual cross-encoder made results worse here, so this site uses a language model for the second look. <a href="/data/questions.json">See the questions and their evidence</a>.</p>
+      <details id="per-question" hidden><summary>Result for each question</summary><div id="details" class="scroll" tabindex="0" role="region" aria-label="Result for each question"></div></details>
+    </section>
+
+    <section id="method" class="method" aria-labelledby="method-title">
+      <h2 id="method-title">What happens to a question</h2>
+      <ol>
+        <li><h3>Two searches</h3><p>An embedding model finds passages with a similar meaning. A full-text index finds passages with the same words. Each returns 30.</p></li>
+        <li><h3>One list</h3><p>Reciprocal rank fusion joins the two lists by position, so their scores never have to be compared.</p></li>
+        <li><h3>A careful second look</h3><p>A language model reads the question with the top 20 passages and picks the ones that answer it, best first. If none do, no answer is written.</p></li>
+        <li><h3>A checked answer</h3><p>The answer is written from at most five picked passages and must name a passage for every sentence. Code then removes bad source numbers and flags figures that the source does not contain.</p></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    <p>Sample library: 36 pages of the <a href="https://kubernetes.io/docs/concepts/">Kubernetes documentation</a> by The Kubernetes Authors, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, split into passages.</p>
+    <p>Built by <a href="https://github.com/Ga-lib">Wakib Jahan Galib</a></p>
+  </footer>
+</body>
+</html>

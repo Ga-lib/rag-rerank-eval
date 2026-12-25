@@ -1,0 +1,24 @@
+name: Live evaluation
+on:
+  schedule:
+    - cron: "17 1 * * 1" # Mondays, just after the free daily allowance resets.
+  workflow_dispatch:
+    inputs:
+      answers:
+        description: Number of answers to check
+        default: "4"
+permissions:
+  contents: read
+jobs:
+  live:
+    if: github.repository == 'Ga-lib/rag-rerank-eval'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node scripts/live-check.mjs https://footnote.xahangalib19.workers.dev "$ANSWERS"
+        env:
+          ANSWERS: ${{ inputs.answers || '4' }}
