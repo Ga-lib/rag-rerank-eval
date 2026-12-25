@@ -8,7 +8,8 @@ const post = async (path, body) => {
   return data;
 };
 
-const { evaluation } = await post("/api/evaluation", {});
+let evaluation = null;
+while (!evaluation) ({ evaluation } = await post("/api/evaluation", {})); // Each call does a few questions.
 console.log(`Evaluation from ${evaluation.at}: ${evaluation.questions} questions, ${evaluation.passages} passages`);
 console.table(Object.fromEntries(evaluation.systems.map((s) => [s.name, Object.fromEntries(Object.entries(s.metrics).map(([k, v]) => [k, Number(v.toFixed(2))]))])));
 console.log(`::group::Raw results\nEVALUATION ${JSON.stringify(evaluation)}`);

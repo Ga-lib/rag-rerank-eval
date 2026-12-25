@@ -42,7 +42,7 @@ app.post("/api/judge", async (c) => {
 });
 
 app.get("/api/evaluation", async (c) => c.json({ evaluation: await library(c.env, undefined).evaluation() }));
-app.post("/api/evaluation", async (c) => c.json({ evaluation: await library(c.env, undefined).evaluate() }));
+app.post("/api/evaluation", async (c) => c.json(await library(c.env, undefined).evaluate()));
 
 app.get("/api/documents/:workspace", async (c) => c.json({ documents: await library(c.env, c.req.param("workspace")).documents() }));
 app.post("/api/documents/:workspace", async (c) => {

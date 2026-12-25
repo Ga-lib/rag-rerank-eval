@@ -13,6 +13,7 @@ export const SHARED = "kubernetes";
 const CANDIDATES = 30;
 const RERANKED = 20;
 const PASSAGES_IN_PROMPT = 5;
+const QUESTIONS_PER_CALL = 9;
 const DAY = 24 * 60 * 60 * 1000;
 export const LIMITS = { documents: 5, characters: 200_000, answersPerDay: 60, evaluationGapMs: 7 * DAY };
 
@@ -107,42 +108,53 @@ export class Library extends DurableObject<Env> {
     this.matrix = null;
   }
 
-  /** Compares five ways to search on the same questions. It uses about a third of the free daily allowance, so the result is kept for a week. */
-  async evaluate(): Promise<Evaluation> {
+  /**
+   * Compares five ways to search on the same questions. The free plan allows 50 model calls per request,
+   * so each call handles a few questions and saves its place. Call again until `evaluation` is returned.
+   * A run uses about a seventh of the free daily allowance, so the result is kept for a week.
+   */
+  async evaluate(): Promise<{ done: number; total: number; evaluation: Evaluation | null }> {
     await this.ready(); // First, because loading a new version also clears old results.
-    const last = this.evaluation();
-    if (last && Date.now() - Date.parse(last.at) < LIMITS.evaluationGapMs) return last;
     const questions: GoldQuestion[] = gold.answerable;
+    const total = questions.length;
+    const last = this.evaluation();
+    if (last && Date.now() - Date.parse(last.at) < LIMITS.evaluationGapMs) return { done: total, total, evaluation: last };
+
+    const progress = JSON.parse(this.read("progress") ?? "[]") as { relevant: number[]; lists: number[][] }[];
+    const batch = questions.slice(progress.length, progress.length + QUESTIONS_PER_CALL);
     const all = this.load(this.vectors().ids);
-    const vectors = await embed(this.env.AI, questions.map((g) => g.q));
-    const names = ["Same words (BM25)", "Same meaning (embeddings)", "Both, joined", "Joined, cross-encoder rerank", "Joined, language model rerank"];
-    const runs = names.map((): { ranked: number[]; relevant: Set<number> }[] => []);
-    const details: Evaluation["details"] = [];
-    for (let start = 0; start < questions.length; start += 5) {
-      await Promise.all(
-        questions.slice(start, start + 5).map(async (g, offset) => {
-          const at = start + offset;
-          const relevant = new Set(all.filter((p) => isRelevant(g, p)).map((p) => p.id));
-          const { meaning, keywords, fused } = this.retrieve(g.q, normalize(vectors[at]!));
-          const rows = this.load(fused.slice(0, RERANKED).map((c) => c.id));
-          const texts = rows.map(forModel);
-          const [scores, picked] = await Promise.all([crossEncode(this.env.AI, g.q, texts), pick(this.env.AI, g.q, texts)]);
-          const encoded = rows.map((r, i) => ({ id: r.id, score: scores[i]! })).sort((a, b) => b.score - a.score);
-          const lists = [keywords, meaning, fused, encoded, reorder(rows, picked)].map((list) => list.map((x) => x.id));
-          lists.forEach((ranked, i) => (runs[i]![at] = { ranked, relevant }));
-          details[at] = { q: g.q, places: lists.map((ids) => ids.slice(0, 20).findIndex((id) => relevant.has(id)) + 1 || null) };
-        }),
-      );
+    const vectors = await embed(this.env.AI, batch.map((g) => g.q));
+    const results = await Promise.all(
+      batch.map(async (g, i) => {
+        const { meaning, keywords, fused } = this.retrieve(g.q, normalize(vectors[i]!));
+        const rows = this.load(fused.slice(0, RERANKED).map((c) => c.id));
+        const texts = rows.map(forModel);
+        const [scores, picked] = await Promise.all([crossEncode(this.env.AI, g.q, texts), pick(this.env.AI, g.q, texts)]);
+        const encoded = rows.map((r, n) => ({ id: r.id, score: scores[n]! })).sort((x, y) => y.score - x.score);
+        return {
+          relevant: all.filter((p) => isRelevant(g, p)).map((p) => p.id),
+          lists: [keywords, meaning, fused, encoded, reorder(rows, picked)].map((list) => list.slice(0, 20).map((x) => x.id)),
+        };
+      }),
+    );
+    progress.push(...results);
+    if (progress.length < total) {
+      this.note("progress", JSON.stringify(progress));
+      return { done: progress.length, total, evaluation: null };
     }
-    const result: Evaluation = {
+
+    const names = ["Same words (BM25)", "Same meaning (embeddings)", "Both, joined", "Joined, cross-encoder rerank", "Joined, language model rerank"];
+    const runs = progress.map((p) => ({ relevant: new Set(p.relevant), lists: p.lists }));
+    const evaluation: Evaluation = {
       at: new Date().toISOString(),
-      questions: questions.length,
+      questions: total,
       passages: all.length,
-      systems: names.map((name, i) => ({ name, metrics: measure(runs[i]!) })),
-      details,
+      systems: names.map((name, n) => ({ name, metrics: measure(runs.map((r) => ({ ranked: r.lists[n]!, relevant: r.relevant }))) })),
+      details: runs.map((r, i) => ({ q: questions[i]!.q, places: r.lists.map((ids) => ids.findIndex((id) => r.relevant.has(id)) + 1 || null) })),
     };
-    this.note("evaluation", JSON.stringify(result));
-    return result;
+    this.note("evaluation", JSON.stringify(evaluation));
+    this.ctx.storage.sql.exec("DELETE FROM notes WHERE key = 'progress'");
+    return { done: total, total, evaluation };
   }
 
   evaluation(): Evaluation | null {
@@ -214,7 +226,7 @@ export class Library extends DurableObject<Env> {
     if (this.read("version") === version) return;
     const vectors = await this.embedAll(corpus.passages);
     this.ctx.storage.transactionSync(() => {
-      this.ctx.storage.sql.exec("DELETE FROM passages; DELETE FROM words; DELETE FROM notes WHERE key = 'evaluation';");
+      this.ctx.storage.sql.exec("DELETE FROM passages; DELETE FROM words; DELETE FROM notes WHERE key IN ('evaluation', 'progress');");
       this.insert(SHARED, corpus.passages, vectors);
       this.note("version", version);
     });
@@ -222,7 +234,7 @@ export class Library extends DurableObject<Env> {
 
   private async embedAll(passages: Passage[]): Promise<Float32Array[]> {
     const batches: Passage[][] = [];
-    for (let i = 0; i < passages.length; i += 32) batches.push(passages.slice(i, i + 32));
+    for (let i = 0; i < passages.length; i += 40) batches.push(passages.slice(i, i + 40));
     const out: Float32Array[] = [];
     for (let i = 0; i < batches.length; i += 4) {
       const group = await Promise.all(batches.slice(i, i + 4).map((batch) => embed(this.env.AI, batch.map(forModel))));

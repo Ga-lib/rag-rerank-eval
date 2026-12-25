@@ -30,7 +30,9 @@ describe("shared library", () => {
   });
 
   it("runs the evaluation and keeps the result", async () => {
-    const run = await call("/api/evaluation", {});
+    let run = await call("/api/evaluation", {});
+    expect(run.body).toMatchObject({ done: 9, evaluation: null });
+    while (!run.body.evaluation) run = await call("/api/evaluation", {});
     expect(run.body.evaluation.systems).toHaveLength(5);
     expect(run.body.evaluation.details).toHaveLength(run.body.evaluation.questions);
     expect((await call("/api/evaluation")).body.evaluation.at).toBe(run.body.evaluation.at);
